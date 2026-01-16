@@ -1,0 +1,228 @@
+## One‑Click Continuous Screen Recording
+
+**Goal:** a dead‑simple, legally sound, customer‑friendly way to continuously capture screen activity, push it to the cloud, and make it analyzable (not just watchable).
+
+This document proposes a *production‑grade* architecture with realistic constraints, options, and an opinionated recommendation.
+
+---
+
+## What “One‑Click” Actually Means
+
+For this to work in the real world, **one‑click** must translate to:
+
+* Customer installs once
+* Customer clicks **Start**
+* Recording survives reboots / crashes
+* Files auto‑segment and auto‑upload
+* You receive structured data + video
+* Customer can stop at any time
+
+Anything else is fantasy.
+
+---
+
+## Hard Constraints (Non‑Negotiable)
+
+1. **Consent + Transparency**
+
+   * Persistent on‑screen indicator (legal + trust)
+   * Explicit opt‑in, logged and versioned
+   * Easy stop / pause
+
+2. **Segmentation**
+
+   * 5–15 minute chunks (not hours)
+   * Enables upload, retry, indexing, deletion
+
+3. **Local First, Cloud Second**
+
+   * Record locally
+   * Upload asynchronously
+   * Never block capture on network
+
+4. **Automated Retention**
+
+   * Rolling window (e.g., last 7 / 14 / 30 days)
+   * Customer controls duration
+
+---
+
+## Recommended Architecture (Opinionated)
+
+### TL;DR
+
+> **Native lightweight agent + OBS core + background uploader + cloud processing pipeline**
+
+---
+
+## Layer 1: Customer Agent (The “One‑Click” App)
+
+**What the customer sees:**
+
+* Tray / menu bar app
+* Big green **Start Recording** button
+* Status: Recording / Uploading / Paused
+
+**What it actually does:**
+
+* Launches a pre‑configured recording engine
+* Monitors health
+* Restarts recording if it crashes
+
+### Implementation
+
+* Windows: Electron / .NET wrapper
+* macOS: Swift or Electron
+* Linux: AppImage / systemd service
+
+This is not optional. Browser‑only solutions **will fail** for multi‑day recording.
+
+---
+
+## Layer 2: Recording Engine (Proven, Boring, Reliable)
+
+### Use: **OBS Studio (Embedded / Headless)**
+
+Why OBS:
+
+* Unlimited duration
+* Hardware encoding
+* Auto file splitting
+* Rock‑solid after years of abuse
+
+**Configuration:**
+
+* Resolution: native or scaled (e.g. 1440p → 1080p)
+* FPS: 5–10 fps (this is task analysis, not video production)
+* Codec: H.264 hardware
+* Segment length: 10 minutes
+
+OBS runs invisibly once started.
+
+---
+
+## Layer 3: Local File Orchestration
+
+Every completed segment triggers:
+
+1. Hashing (file integrity)
+2. Metadata extraction
+3. Enqueue for upload
+
+**Metadata captured per segment:**
+
+* Timestamp range
+* App/window focus changes
+* OS + version
+* Screen resolution
+* Session ID
+
+This metadata is more valuable than the video.
+
+---
+
+## Layer 4: Cloud Ingestion
+
+### Upload
+
+* Background uploader (resumable)
+* Retries
+* Bandwidth throttling
+
+### Storage
+
+* Raw video → object storage (S3 / GCS / Azure Blob)
+* Metadata → database (Postgres)
+
+**Never stream directly to the cloud.**
+Always buffer locally.
+
+---
+
+## Layer 5: Analysis Pipeline (Where Value Is Created)
+
+Video alone is useless at scale.
+
+### Automated Processing
+
+Per segment:
+
+* Keyframe sampling
+* OCR on UI text
+* App/window detection
+* Idle vs active classification
+
+### Task Reconstruction
+
+You want to infer:
+
+* What tools are used
+* What sequences repeat
+* Where users hesitate
+* Where humans are compensating for bad software
+
+This is *workflow archaeology*.
+
+---
+
+## Security & Trust Model
+
+This will live or die on trust.
+
+### Required Safeguards
+
+* Recording indicator always visible
+* Blacklist apps (password managers, banking)
+* Redaction pipeline (blur regions)
+* Customer‑visible activity log
+
+If you hide anything, you lose the customer.
+
+---
+
+## What You Should NOT Do
+
+❌ Browser‑only extensions
+❌ Loom / CloudApp‑style tools
+❌ Single massive video files
+❌ Manual upload steps
+❌ "We’ll process it later" promises
+
+Those break immediately at scale.
+
+---
+
+## MVP vs V1
+
+### MVP (4–6 weeks)
+
+* Local agent
+* OBS embed
+* Chunked upload
+* Manual review UI
+
+### V1 (3–4 months)
+
+* Automated task clustering
+* Timeline reconstruction
+* Privacy redaction rules
+* Customer dashboards
+
+---
+
+## Bottom Line
+
+If you want **real task intelligence**, you are not selling screen recording.
+
+You are selling:
+
+> *A temporary external memory of how work actually happens.*
+
+That requires boring reliability, aggressive automation, and radical transparency.
+
+If you want, next we can:
+
+* Design the **exact installer UX**
+* Spec the **agent → cloud API**
+* Map the **analysis models**
+* Or pressure‑test this legally and ethically

@@ -1,0 +1,50 @@
+# macOS
+.DS_Store
+*.xcuserstate
+*.xcworkspace
+xcuserdata/
+DerivedData/
+*.moved-aside
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# Windows
+Thumbs.db
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+bin/
+obj/
+
+# Build artifacts
+build/
+dist/
+*.app
+*.dmg
+*.msi
+*.exe
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Dependencies
+node_modules/
+packages/
+
+# Temporary files
+*.log
+*.tmp
+temp/
+
+# Secrets
+.env
+*.pem
+*.p12
+*.pfx
+secrets/
